@@ -115,10 +115,33 @@ body.open #mus{display:block}
 #lang2{position:absolute;top:16px;right:16px;z-index:5;padding:5px 14px;font-size:15px;border-radius:20px;background:rgba(0,0,0,.25);color:#fbe9c0;border:1.5px solid #e6c777;cursor:pointer;font-weight:700}
 body.kn .front .names{font-family:'Noto Serif Kannada',serif;font-size:30px;line-height:1.35}
 body.kn .hint{font-family:'Noto Serif Kannada',serif}
+#who{position:absolute;left:0;right:0;bottom:calc(8vh + 44px);text-align:center;z-index:3}
+#who input{width:min(72vw,300px);font:inherit;font-size:17px;text-align:center;color:var(--maroon);background:#fff;border:2px solid var(--gold);border-radius:30px;padding:10px 16px;outline:none;box-shadow:0 4px 14px rgba(109,18,38,.15)}
+#who input:focus{border-color:var(--maroon)}
+#greet{font-size:30px;line-height:1.3;margin-bottom:8px}
+#greet b{font-family:'Great Vibes',cursive;font-weight:400;font-size:44px;color:var(--maroon);display:block;word-break:break-word}
+body.kn #greet b{font-family:'Noto Serif Kannada',serif;font-weight:700;font-size:30px}
+#ask{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(253,232,236,.35);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:opacity .7s ease}
+#ask.hide{opacity:0;pointer-events:none}
+#ask .box{position:relative;width:min(88vw,360px);background:#fff6f7;border:2px solid var(--gold);outline:1.5px solid var(--gold);outline-offset:-9px;border-radius:20px;padding:34px 24px 26px;box-shadow:0 20px 50px rgba(109,18,38,.3);animation:pop .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}}
+#ask p{margin:6px 0 16px}
+#ask input{width:100%;font:inherit;font-size:17px;text-align:center;color:var(--maroon);background:#fff;border:2px solid var(--gold);border-radius:30px;padding:11px 16px;outline:none;margin-bottom:14px}
+#ask input:focus{border-color:var(--maroon)}
+#skip{display:block;margin-top:12px;font-size:16px;opacity:.7;cursor:pointer;text-decoration:underline}
+#lang3{position:absolute;top:12px;right:14px;padding:4px 12px;font-size:14px;border-radius:18px}
 </style>
 </head>
 <body>
 <div id="petals"></div>
+<div id="ask"><div class="box">
+  <button id="lang3" aria-label="Language">ಕನ್ನಡ</button>
+  <div class="script" style="font-size:38px" data-k="ಸ್ವಾಗತ">Welcome</div>
+  <p data-k="ನಿಮ್ಮ ಹೆಸರು ತಿಳಿಸಿ, ನಿಮಗಾಗಿ ಆಹ್ವಾನ ಸಿದ್ಧಪಡಿಸುತ್ತೇವೆ">Tell us your name and we will open your invitation</p>
+  <input id="nm" type="text" maxlength="30" autocomplete="off" placeholder="Enter your name" aria-label="Your name">
+  <button id="go" data-k="ಮುಂದುವರಿಯಿರಿ">Continue</button>
+  <a id="skip" data-k="ಬಿಟ್ಟುಬಿಡಿ">Skip</a>
+</div></div>
 
 <button id="lang" aria-label="Language">ಕನ್ನಡ</button>
 <button id="mus" aria-label="Music on/off">🔇</button>
@@ -139,6 +162,7 @@ body.kn .hint{font-family:'Noto Serif Kannada',serif}
 </div>
 
 <section>
+  <div id="greet" class="script" style="display:none"></div>
   <div class="gold" style="font-size:16px" data-k="॥ ಶ್ರೀ ವೀರಭದ್ರೇಶ್ವರ ಪ್ರಸನ್ನ ॥ ಶ್ರೀ ಸಂಗಮೇಶ್ವರ ಪ್ರಸನ್ನ ॥">॥ Shri Veerbhadreshwar Prasanna ॥ Shri Sangameshwar Prasanna ॥</div>
   <div class="rule"></div>
   <p data-k="ತಮ್ಮ ಕುಟುಂಬಗಳೊಂದಿಗೆ ಸೇರಿ">Together with their families</p>
@@ -231,9 +255,9 @@ body.kn .hint{font-family:'Noto Serif Kannada',serif}
 var $=function(i){return document.getElementById(i)};
 var doc=document,B=doc.body,lang='en',bc=0,typed=0,fz=0,done=false;
 /* ===== YOUR MUSIC: put your mp3 in the same folder as this file and set its name here ===== */
-var MUSIC_FILE='Music.mp3';
+var MUSIC_FILE='music.mp3';
 /* ======================================================================================== */
-var L2=$('lang2'),au=$('au'),mus=$('mus');au.src=MUSIC_FILE;au.volume=.85;
+var L2=$('lang2'),au=$('au'),mus=$('mus');au.src=MUSIC_FILE;au.volume=.85;var tried=0;au.addEventListener('error',function(){if(tried++)return;var m=MUSIC_FILE.charAt(0)==='m'?'M'+MUSIC_FILE.slice(1):'m'+MUSIC_FILE.slice(1);au.src=m;au.load();});
 au.addEventListener('play',function(){mus.textContent='🔊';});au.addEventListener('pause',function(){mus.textContent='🔇';});
 function playM(){var p=au.play();if(p&&p.catch)p.catch(function(){addEventListener('pointerdown',function(){au.play();},{once:true});});}
 mus.addEventListener('click',function(){if(au.paused)playM();else au.pause();});
@@ -262,7 +286,16 @@ $('cd').addEventListener('click',fire);
 $('heart').addEventListener('click',function(e){burst(e.clientX,e.clientY,12,'\u2665');});
 /* open book */
 var b=$('book');
-function openBook(){if(done)return;done=true;playM();b.classList.add('open');B.classList.add('open');burst(innerWidth/2,innerHeight/2,18);
+var nm=$('nm'),gt=$('greet'),guest='';
+try{var qs=new URLSearchParams(location.search).get('to');if(qs)nm.value=qs.slice(0,30);}catch(e){}
+var ask=$('ask');function closeAsk(){nm.blur();ask.classList.add('hide');setTimeout(function(){ask.remove();},800);}
+if(nm.value)ask.style.display='none';
+$('go').addEventListener('click',closeAsk);$('skip').addEventListener('click',function(){nm.value='';closeAsk();});
+nm.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();closeAsk();}});
+$('lang3').addEventListener('click',function(){setLang(lang==='en'?'kn':'en');});
+function greet(){if(!guest)return;gt.style.display='';gt.innerHTML='';var a=doc.createElement('span'),n=doc.createElement('b'),c=doc.createElement('span');
+a.textContent=lang==='kn'?'ಪ್ರಿಯ':'Dear';n.textContent=guest;c.textContent=lang==='kn'?'ಮತ್ತು ಕುಟುಂಬದವರೇ':'& Family';gt.appendChild(a);gt.appendChild(n);gt.appendChild(c);}
+function openBook(){if(done)return;done=true;playM();guest=nm.value.replace(/\s+/g,' ').trim();greet();b.classList.add('open');B.classList.add('open');burst(innerWidth/2,innerHeight/2,18);
 setTimeout(function(){cv.classList.add('gone');rvs.forEach(function(el){io.observe(el);});doc.querySelectorAll('.track,.cd').forEach(function(el){el.classList.add('rv');io.observe(el);});},700);
 setTimeout(function(){cv.remove();},2000);}
 b.addEventListener('click',openBook);doc.querySelector('.hint').addEventListener('click',openBook);
@@ -270,7 +303,7 @@ b.addEventListener('click',openBook);doc.querySelector('.hint').addEventListener
 var fontOn=false;
 function setLang(l){lang=l;if(l==='kn'&&!fontOn){fontOn=true;var lk=doc.createElement('link');lk.rel='stylesheet';lk.href='https://fonts.googleapis.com/css2?family=Noto+Serif+Kannada:wght@400;700&display=swap';doc.head.appendChild(lk);}
 doc.querySelectorAll('[data-k]').forEach(function(e){if(!e.dataset.e)e.dataset.e=e.innerHTML;e.innerHTML=l==='kn'?e.dataset.k:e.dataset.e;});
-B.classList.toggle('kn',l==='kn');doc.documentElement.lang=l==='kn'?'kn':'en';var lt=l==='kn'?'EN':'ಕನ್ನಡ';$('lang').textContent=lt;if(L2)L2.textContent=lt;$('bc').textContent=bc;}
+B.classList.toggle('kn',l==='kn');doc.documentElement.lang=l==='kn'?'kn':'en';var lt=l==='kn'?'EN':'ಕನ್ನಡ';$('lang').textContent=lt;if(L2)L2.textContent=lt;var L3=$('lang3');if(L3)L3.textContent=lt;$('bc').textContent=bc;nm.placeholder=l==='kn'?'ನಿಮ್ಮ ಹೆಸರು ನಮೂದಿಸಿ':'Enter your name';greet();}
 $('lang').addEventListener('click',function(){setLang(lang==='en'?'kn':'en');});
 L2.addEventListener('click',function(e){e.stopPropagation();setLang(lang==='en'?'kn':'en');});
 /* scroll + tassel */
